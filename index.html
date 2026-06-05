@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tech Talks Event</title>
+    <style id="dynamic-styles">
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: #f4f4f4;
+    color: #333;
+    line-height: 1.6;
+}
+
+header {
+    background-color: #333;
+    color: #fff;
+    padding: 1rem 0;
+    text-align: center;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 2.5rem;
+}
+
+header p {
+    font-size: 1.1rem;
+    margin-top: 0.5rem;
+}
+
+main {
+    padding: 20px;
+    max-width: 900px;
+    margin: 20px auto;
+    background-color: #fff;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+}
+
+.controls {
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #eee;
+}
+
+.controls label {
+    font-weight: bold;
+    margin-right: 10px;
+}
+
+.controls select {
+    padding: 8px 12px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+    font-size: 1rem;
+}
+
+.schedule-container h2 {
+    color: #333;
+    border-bottom: 2px solid #007bff;
+    padding-bottom: 10px;
+    margin-bottom: 20px;
+}
+
+.talk, .break {
+    background-color: #e9ecef;
+    border-left: 5px solid #007bff;
+    margin-bottom: 15px;
+    padding: 15px;
+    border-radius: 5px;
+    display: flex;
+    align-items: flex-start;
+}
+
+.talk-time, .break-time {
+    font-weight: bold;
+    font-size: 1.1rem;
+    color: #0056b3;
+    min-width: 120px;
+    flex-shrink: 0;
+}
+
+.talk-details, .break-details {
+    flex-grow: 1;
+}
+
+.talk h3 {
+    margin-top: 0;
+    color: #007bff;
+    font-size: 1.4rem;
+}
+
+.talk-speakers {
+    font-style: italic;
+    color: #555;
+    margin-bottom: 5px;
+}
+
+.talk-categories {
+    font-size: 0.9rem;
+    color: #777;
+    margin-bottom: 10px;
+}
+
+.talk-description {
+    font-size: 0.95rem;
+}
+
+.break {
+    background-color: #f8d7da;
+    border-left-color: #dc3545;
+}
+
+.break h3 {
+    color: #dc3545;
+    margin: 0;
+    font-size: 1.4rem;
+}
+
+.break-time {
+    color: #c82333;
+}
+
+footer {
+    text-align: center;
+    padding: 20px;
+    margin-top: 30px;
+    background-color: #333;
+    color: #fff;
+    font-size: 0.9rem;
+}
+
+.talk.hidden {
+    display: none;
+}
+</style>
+</head>
+<body>
+    <header>
+        <h1>Tech Talks: A Day of Innovation</h1>
+        <p>Join us for an exciting day of technical discussions and insights!</p>
+    </header>
+
+    <main>
+        <section class="controls">
+            <label for="category-filter">Filter by Category:</label>
+            <select id="category-filter">
+                <option value="all">All Categories</option>
+            </select>
+        </section>
+
+        <section class="schedule-container">
+            <h2>Event Schedule</h2>
+            <div id="schedule">
+                <!-- Schedule will be dynamically loaded here -->
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Tech Talks Event. All rights reserved.</p>
+    </footer>
+
+    <script id="dynamic-script">
+document.addEventListener('DOMContentLoaded', () => {
+    const talksData = [
+        {
+            title: "The Future of AI in Web Development",
+            speakers: ["Alice Johnson"],
+            category: ["AI", "Web Development", "Frontend"],
+            duration: 60, // minutes
+            description: "An in-depth look at how artificial intelligence is shaping the landscape of modern web development, from intelligent UI/UX to automated code generation."
+        },
+        {
+            title: "Advanced CSS Techniques for Responsive Design",
+            speakers: ["Bob Smith", "Carol White"],
+            category: ["Frontend", "CSS"],
+            duration: 60,
+            description: "Explore cutting-edge CSS features and methodologies to build truly adaptive and responsive web interfaces."
+        },
+        {
+            title: "Node.js Performance Optimization",
+            speakers: ["David Green"],
+            category: ["Backend", "Node.js", "Performance"],
+            duration: 60,
+            description: "Learn strategies and tools to identify and eliminate bottlenecks in your Node.js applications, ensuring maximum scalability and efficiency."
+        },
+        {
+            title: "Securing Your API Endpoints",
+            speakers: ["Eve Black"],
+            category: ["Security", "Backend", "API"],
+            duration: 60,
+            description: "Best practices for protecting your API from common vulnerabilities, including authentication, authorization, and data encryption."
+        },
+        {
+            title: "Understanding Microservices Architecture",
+            speakers: ["Frank Blue"],
+            category: ["Architecture", "Backend"],
+            duration: 60,
+            description: "A comprehensive overview of microservices, their benefits, challenges, and patterns for successful implementation in large-scale systems."
+        },
+        {
+            title: "Modern JavaScript: ESNext Features and Beyond",
+            speakers: ["Grace Taylor"],
+            category: ["Frontend", "JavaScript"],
+            duration: 60,
+            description: "Dive into the latest ECMAScript features and proposals that are revolutionizing how we write JavaScript today and tomorrow."
+        }
+    ];
+
+    const eventStartTime = new Date();
+    eventStartTime.setHours(10, 0, 0, 0); // Event starts at 10:00 AM
+
+    const scheduleContainer = document.getElementById('schedule');
+    const categoryFilter = document.getElementById('category-filter');
+
+    let currentTalks = []; // To hold talks with calculated times
+
+    function formatTime(date) {
+        return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function generateSchedule() {
+        let currentTime = new Date(eventStartTime.getTime());
+        let talkIndex = 0;
+        currentTalks = [];
+        const lunchBreakPosition = 2; // After the second talk
+
+        talksData.forEach((talk, index) => {
+            if (index === lunchBreakPosition) {
+                // Add lunch break
+                const breakStart = new Date(currentTime.getTime());
+                const breakEnd = new Date(breakStart.getTime() + 60 * 60 * 1000); // 1 hour lunch
+                currentTalks.push({
+                    type: 'break',
+                    title: 'Lunch Break',
+                    startTime: breakStart,
+                    endTime: breakEnd
+                });
+                currentTime = new Date(breakEnd.getTime());
+            }
+
+            const talkStart = new Date(currentTime.getTime());
+            const talkEnd = new Date(talkStart.getTime() + talk.duration * 60 * 1000);
+
+            currentTalks.push({
+                type: 'talk',
+                ...talk,
+                startTime: talkStart,
+                endTime: talkEnd
+            });
+
+            currentTime = new Date(talkEnd.getTime() + 10 * 60 * 1000); // 10 minutes transition
+        });
+
+        renderSchedule(currentTalks);
+        populateCategoryFilter();
+    }
+
+    function renderSchedule(filteredTalks) {
+        scheduleContainer.innerHTML = ''; // Clear previous schedule
+
+        filteredTalks.forEach(item => {
+            if (item.type === 'talk') {
+                const talkElement = document.createElement('div');
+                talkElement.classList.add('talk');
+                talkElement.dataset.categories = item.category.join(',');
+
+                talkElement.innerHTML = `
+                    <div class="talk-time">${formatTime(item.startTime)} - ${formatTime(item.endTime)}</div>
+                    <div class="talk-details">
+                        <h3>${item.title}</h3>
+                        <p class="talk-speakers">Speaker(s): ${item.speakers.join(', ')}</p>
+                        <p class="talk-categories">Categories: ${item.category.join(', ')}</p>
+                        <p class="talk-description">${item.description}</p>
+                    </div>
+                `;
+                scheduleContainer.appendChild(talkElement);
+            } else if (item.type === 'break') {
+                const breakElement = document.createElement('div');
+                breakElement.classList.add('break');
+                breakElement.innerHTML = `
+                    <div class="break-time">${formatTime(item.startTime)} - ${formatTime(item.endTime)}</div>
+                    <div class="break-details">
+                        <h3>${item.title}</h3>
+                    </div>
+                `;
+                scheduleContainer.appendChild(breakElement);
+            }
+        });
+    }
+
+    function populateCategoryFilter() {
+        const allCategories = new Set();
+        talksData.forEach(talk => {
+            talk.category.forEach(cat => allCategories.add(cat));
+        });
+
+        categoryFilter.innerHTML = '<option value="all">All Categories</option>'; // Reset
+        allCategories.forEach(cat => {
+            const option = document.createElement('option');
+            option.value = cat;
+            option.textContent = cat;
+            categoryFilter.appendChild(option);
+        });
+    }
+
+    function filterTalks() {
+        const selectedCategory = categoryFilter.value;
+        const talkElements = scheduleContainer.querySelectorAll('.talk');
+
+        talkElements.forEach(talkElement => {
+            if (selectedCategory === 'all') {
+                talkElement.classList.remove('hidden');
+            } else {
+                const categories = talkElement.dataset.categories.split(',');
+                if (categories.includes(selectedCategory)) {
+                    talkElement.classList.remove('hidden');
+                } else {
+                    talkElement.classList.add('hidden');
+                }
+            }
+        });
+    }
+
+    categoryFilter.addEventListener('change', filterTalks);
+
+    // Initial generation of the schedule
+    generateSchedule();
+});
+</script>
+</body>
+</html>
